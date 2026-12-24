@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0518"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>LE TILT, salle d'arcade en ligne</title>
+<meta name="description" content="Quatre flippers, un personnage à toi, et les autres joueurs en direct dans la salle.">
+<meta property="og:title" content="LE TILT, salle d'arcade en ligne"><meta property="og:description" content="Quatre flippers à jouer dans le navigateur, avec les autres joueurs en direct dans la salle."><meta property="og:image" content="apercu.jpg">
+<link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0518;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;outline:none;touch-action:none}
+#acc{position:fixed;inset:0;background:#0b0518 url(apercu.jpg) center/cover;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;transition:opacity .5s}
+#acc::before{content:"";position:absolute;inset:0;background:linear-gradient(#0b051800 35%,#0b0518e6 78%,#0b0518)}
+#acc>*{position:relative}
+h1{margin:0;font-size:clamp(44px,15vw,84px);font-weight:800;letter-spacing:.02em;line-height:1;color:#ffd9ec;text-shadow:0 0 10px #ff5fb0,0 0 34px #ff2f96}
+#txt{margin:14px 24px 16px;font-size:17px;line-height:1.4;color:#e9ddff;text-align:center;max-width:26em;min-height:2.8em;-webkit-user-select:text;user-select:text}
+#bar{width:min(300px,72vw);height:8px;border-radius:9px;background:#ffffff24;overflow:hidden;margin-bottom:max(52px,env(safe-area-inset-bottom))}#bar i{display:block;height:100%;width:0;border-radius:9px;background:#ff5fb0}
+#dlg{position:fixed;inset:0;background:#0b0518e0;display:none;justify-content:center;align-items:flex-start;padding:max(80px,14vh) 24px 24px}
+#dlg form{width:100%;max-width:340px;display:grid;gap:14px}#dlg label{font-size:20px;font-weight:600}
+#dlg input{font:600 22px system-ui;padding:14px;border-radius:14px;border:2px solid #ff6ab0;background:#1a0f30;color:#fff;width:100%;-webkit-user-select:text;user-select:text}
+#dlg button{font:700 18px system-ui;padding:14px;border-radius:14px;border:0;background:#ff5fb0;color:#22061a}
+#dlg input:focus-visible,#dlg button:focus-visible{outline:3px solid #ffe9a8;outline-offset:2px}
+</style></head>
+<body><canvas id="canvas" tabindex="0" aria-label="LE TILT, jeu de flipper en 3D"></canvas>
+<div id="acc"><h1>LE TILT</h1><p id="txt" role="status">Ouverture de la salle…</p><div id="bar"><i></i></div></div>
+<div id="dlg"><form><label for="champ"></label><input id="champ" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button>Valider</button></form></div>
+<script>
+const f0=window.fetch.bind(window);
+const V={"base": "2594571d0b", "star": "e736fd09c8", "kraken": "5d604e06d6", "donjon": "d29659323e", "astrolabe": "7125cb0b88", "commun": "1caa32a02c", "sons": "fd256c087a", "moteur": "ff9a6dd128"},T={"base": 16722952, "star": 20472052, "kraken": 9985864, "donjon": 7974012, "astrolabe": 9461504, "commun": 14121596, "sons": 14398484, "moteur": 9538443},$=s=>document.querySelector(s);
+const lien=s=>{const u=new URL(location.href);u.hash='';s?u.searchParams.set('salon',s):u.searchParams.delete('salon');return u.href};
+const colis={};
+window.TILT={V,T,lien,reponse:null,
+ async prendre(p){const c=colis[p]={n:0,b:null,err:false};try{const r=await f0(`${p}.pck?v=${V[p]}`);if(!r.ok)throw 0;const g=r.body.getReader(),l=[];for(;;){const{done,value}=await g.read();if(done)break;l.push(value);c.n+=value.length}
+  if(c.n!==T[p])throw 0;const b=new Uint8Array(c.n);let o=0;for(const x of l){b.set(x,o);o+=x.length}c.b=b.buffer}catch(e){c.err=true}},
+ etat(p){const c=colis[p];return c.err?-1:c.b?-2:c.n},
+ recupere(p){const b=colis[p].b;delete colis[p];return b},
+ demander(t,v,n){this.reponse=null;const d=$('#dlg'),i=$('#champ');$('#dlg label').textContent=t;i.maxLength=n;i.value=v;d.style.display='flex';i.focus();i.select();
+  $('#dlg form').onsubmit=e=>{e.preventDefault();d.style.display='none';this.reponse=i.value;$('#canvas').focus()}},
+ async inviter(s){const u=lien(s);try{await navigator.clipboard.writeText(u)}catch(e){}
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:'LE TILT',text:'Rejoins-moi au flipper !',url:u})}catch(e){}}};
+for(const k of['keydown','keyup','keypress'])$('#dlg').addEventListener(k,e=>e.stopPropagation());
+const fail=t=>{$('#txt').textContent=t;$('#bar').style.visibility='hidden'};
+let lu=0;const total=T.moteur+T.base,suivi=r=>r.pipeThrough(new TransformStream({transform(c,q){lu+=c.byteLength;const p=Math.min(1,lu/total);$('#bar i').style.width=p*100+'%';$('#txt').textContent=p<1?`Ouverture de la salle… ${Math.round(p*100)} % de ${Math.round(total/1e6)} Mo`:'Allumage des néons…';q.enqueue(c)}}));
+const bon=r=>{if(!r.ok)throw Error(r.status);return r};
+window.fetch=(u,o)=>{const s=String(u.url||u);
+ if(s.includes('moteur.wasm'))return f0('moteur.wasm.gz?v='+V.moteur).then(bon).then(r=>new Response(suivi(r.body).pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':'application/wasm'}}));
+ if(s.includes('base.pck'))return f0(u,o).then(bon).then(r=>new Response(suivi(r.body),{headers:r.headers}));
+ return f0(u,o)};
+</script><script src="moteur.js"></script><script>
+(async()=>{
+ if(typeof DecompressionStream==='undefined')return fail('Ce navigateur est trop ancien pour le jeu. Mets-le à jour, ou ouvre le lien dans Chrome.');
+ const g=document.createElement('canvas').getContext('webgl2');if(!g)return fail('Le jeu a besoin de WebGL 2, désactivé ici. Essaie avec Chrome ou Firefox à jour.');g.getExtension('WEBGL_lose_context')?.loseContext();
+ try{const e=new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,experimentalVK:false,focusCanvas:true,gdextensionLibs:[],fileSizes:{}});
+  await e.startGame({mainPack:'base.pck?v='+V.base,executable:'moteur',onPrint:(...a)=>console.log(...a),onPrintError:(...a)=>console.error(...a)});
+  $('#acc').style.opacity=0;setTimeout(()=>$('#acc').remove(),600)}
+ catch(e){console.error(e);fail('Le chargement a échoué. Vérifie ta connexion, puis recharge la page.')}
+})();
+</script></body></html>
