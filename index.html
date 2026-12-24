@@ -26,10 +26,10 @@ h1{margin:0;font-size:clamp(44px,15vw,84px);font-weight:800;letter-spacing:.02em
 <div id="dlg"><form><label for="champ"></label><input id="champ" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button>Valider</button></form></div>
 <script>
 const f0=window.fetch.bind(window);
-const V={"base": "fa125173e8", "star": "e736fd09c8", "kraken": "5d604e06d6", "donjon": "d29659323e", "astrolabe": "7125cb0b88", "commun": "1caa32a02c", "sons": "fd256c087a", "moteur": "ff9a6dd128"},T={"base": 20203204, "star": 20472052, "kraken": 9985864, "donjon": 7974012, "astrolabe": 9461504, "commun": 14121596, "sons": 14398484, "moteur": 9538443},$=s=>document.querySelector(s);
+const V={"base": "9e262f5c34", "star": "e736fd09c8", "kraken": "5d604e06d6", "donjon": "d29659323e", "astrolabe": "7125cb0b88", "commun": "1caa32a02c", "sons": "fd256c087a", "moteur": "ff9a6dd128"},T={"base": 20204260, "star": 20472052, "kraken": 9985864, "donjon": 7974012, "astrolabe": 9461504, "commun": 14121596, "sons": 14398484, "moteur": 9538443},$=s=>document.querySelector(s);
 const lien=s=>{const u=new URL(location.href);u.hash='';s?u.searchParams.set('salon',s):u.searchParams.delete('salon');return u.href};
 const colis={};
-window.TILT={V,T,lien,reponse:null,
+window.TILT={V,T,lien,reponse:null,pannes:[],
  async prendre(p){const c=colis[p]={n:0,b:null,err:false};try{const r=await f0(`${p}.pck?v=${V[p]}`);if(!r.ok)throw 0;const g=r.body.getReader(),l=[];for(;;){const{done,value}=await g.read();if(done)break;l.push(value);c.n+=value.length}
   if(c.n!==T[p])throw 0;const b=new Uint8Array(c.n);let o=0;for(const x of l){b.set(x,o);o+=x.length}c.b=b.buffer}catch(e){c.err=true}},
  etat(p){const c=colis[p];return c.err?-1:c.b?-2:c.n},
@@ -51,7 +51,7 @@ window.fetch=(u,o)=>{const s=String(u.url||u);
  if(typeof DecompressionStream==='undefined')return fail('Ce navigateur est trop ancien pour le jeu. Mets-le à jour, ou ouvre le lien dans Chrome.');
  const g=document.createElement('canvas').getContext('webgl2');if(!g)return fail('Le jeu a besoin de WebGL 2, désactivé ici. Essaie avec Chrome ou Firefox à jour.');g.getExtension('WEBGL_lose_context')?.loseContext();
  try{const e=new Engine({args:[],canvasResizePolicy:2,ensureCrossOriginIsolationHeaders:false,experimentalVK:false,focusCanvas:true,gdextensionLibs:[],fileSizes:{}});
-  await e.startGame({mainPack:'base.pck?v='+V.base,executable:'moteur',onPrint:(...a)=>console.log(...a),onPrintError:(...a)=>console.error(...a)});
+  await e.startGame({mainPack:'base.pck?v='+V.base,executable:'moteur',onPrint:(...a)=>console.log(...a),onPrintError:(...a)=>{const s=a.join(' ');if(/shader|error/i.test(s)&&!/keyboard|display server/i.test(s))TILT.pannes.push(s.slice(0,160));console.error(...a)}});
   $('#acc').style.opacity=0;setTimeout(()=>$('#acc').remove(),600)}
  catch(e){console.error(e);fail('Le chargement a échoué. Vérifie ta connexion, puis recharge la page.')}
 })();
