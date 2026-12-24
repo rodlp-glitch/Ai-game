@@ -4,8 +4,8 @@ Une salle d'arcade en ligne : quatre flippers (Star Orbit, Kraken, Donjon, Astro
 
 **Jouer : https://rodlp-glitch.github.io/Ai-game/**
 
-- Le jeu se charge dans le navigateur (téléphone ou ordinateur). La salle pèse environ 26 Mo ; chaque flipper se télécharge à la première partie.
+- Le jeu se charge dans le navigateur (téléphone ou ordinateur). La salle pèse environ 30 Mo ; chaque flipper se télécharge à la première partie.
 - `?salon=code` dans l'adresse ouvre un salon privé.
-- La présence des joueurs passe par des relais MQTT publics (EMQX, HiveMQ, Eclipse). Seuls le pseudo, le personnage, la position dans la salle et les scores sont envoyés, chiffrés avec le code du salon. Dans la salle commune, ce code est public.
+- La présence des joueurs passe par des relais MQTT publics (EMQX, HiveMQ, Eclipse). Seuls le pseudo, le personnage, la position dans la salle, les scores et le mouvement de la bille sont envoyés, chiffrés avec le code du salon. Dans la salle commune, ce code est public.
 
 Moteur : [Godot Engine](https://godotengine.org) (licence MIT).
