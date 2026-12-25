@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#0b0518"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>LE TILT, salle d'arcade en ligne</title>
 <meta name="description" content="Quatre flippers, un personnage à toi, et les autres joueurs en direct dans la salle.">
-<meta property="og:title" content="LE TILT, salle d'arcade en ligne"><meta property="og:description" content="Quatre flippers à jouer dans le navigateur, avec les autres joueurs en direct dans la salle."><meta property="og:image" content="apercu.jpg">
+<meta property="og:title" content="LE TILT, salle d'arcade en ligne"><meta property="og:description" content="Flippers, bowling, billard et bornes d'arcade à jouer dans le navigateur, avec les autres joueurs en direct."><meta property="og:image" content="apercu.jpg">
 <link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0518;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
@@ -26,7 +26,7 @@ h1{margin:0;font-size:clamp(44px,15vw,84px);font-weight:800;letter-spacing:.02em
 <div id="dlg"><form><label for="champ"></label><input id="champ" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button>Valider</button></form></div>
 <script>
 const f0=window.fetch.bind(window);
-const V={"base": "9d7fcf8c9a", "star": "e736fd09c8", "kraken": "5d604e06d6", "donjon": "d29659323e", "astrolabe": "7125cb0b88", "commun": "1caa32a02c", "sons": "fd256c087a", "moteur": "ff9a6dd128"},T={"base": 21663524, "star": 20472052, "kraken": 9985864, "donjon": 7974012, "astrolabe": 9461504, "commun": 14121596, "sons": 14398484, "moteur": 9538443},$=s=>document.querySelector(s);
+const V={"base": "8835f502ca", "star": "e736fd09c8", "kraken": "5d604e06d6", "donjon": "d29659323e", "astrolabe": "7125cb0b88", "commun": "1caa32a02c", "sons": "fd256c087a", "grande": "1aca0cf7bd", "moteur": "ff9a6dd128"},T={"base": 22252168, "star": 20472052, "kraken": 9985864, "donjon": 7974012, "astrolabe": 9461504, "commun": 14121596, "sons": 14398484, "grande": 3168172, "moteur": 9538443},$=s=>document.querySelector(s);
 const lien=s=>{const u=new URL(location.href);u.hash='';s?u.searchParams.set('salon',s):u.searchParams.delete('salon');return u.href};
 const colis={};
 window.TILT={V,T,lien,reponse:null,pannes:[],
